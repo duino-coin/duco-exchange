@@ -145,7 +145,7 @@
         },
         "xmg": {
             "name": "Coin Magi",
-            "listed": TRUE,
+            "listed": true,
             "buy": 1.2,
             "sell": 0.8,
             "liquidity": "HIGH",
