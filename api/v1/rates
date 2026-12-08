@@ -176,7 +176,7 @@
             "name": "Coin Magi",
             "listed": true,
             "buy": 1.2,
-            "sell": 0.7,
+            "sell": 0.8,
             "liquidity": "HIGH",
             "quickexchange": false,
             "coingecko_id": null,
