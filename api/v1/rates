@@ -145,9 +145,9 @@
         },
         "xmg": {
             "name": "Coin Magi",
-            "listed": false,
-            "buy": 1.10,
-            "sell": 0.90,
+            "listed": TRUE,
+            "buy": 1.2,
+            "sell": 0.8,
             "liquidity": "HIGH",
             "quickexchange": false,
             "coingecko_id": null,
