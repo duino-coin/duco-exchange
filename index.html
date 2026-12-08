@@ -327,7 +327,7 @@ let default_coin = "xno";
 // CoinGecko lookup, address checks and notices all come from there, so adding or changing a
 // pair only means editing that file (plus images/<coin>.png for its icon)
 let prices, dollar_prices = {};
-$.getJSON('api/v1/rates?v=' + Date.now(), function(data) {
+$.getJSON('https://exchange.duinocoin.com/api/v1/rates?v=' + Date.now(), function(data) {
     prices = {};
     for (const [coin, pair] of Object.entries(data.result)) {
         // Coin ids end up in element text, image paths and the request, so keep them plain
