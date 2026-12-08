@@ -108,27 +108,14 @@
                                 </div>
                                 <div class="column">
                                     <div class="select is-narrow" onchange="update_coins()">
+                                        <!-- Filled from the listed pairs in api/v1/rates -->
                                         <select id="coin_select">
-                                            <option value="BCH">Bitcoin Cash (Buy only)</option>
-                                            <option value="BTC">Bitcoin (Buy only)</option>
-                                            
-                                            <option value="TRX">Tron (Buy only)</option>
-                                            <option value="XNO">Nano</option>
-                                            <option value="RVN">Ravencoin (Buy only)</option>
-                                            <option value="DGB">Digibyte (Buy only)</option>
-                                            <option value="XRP">Ripple (Buy only)</option>
-                                            <option value="ETH">Ethereum (Buy only)</option>
-                                            <option value="LTC">Litecoin (Buy only)</option>
-                                            <!-- <option selected value="LKE">Likecoin</option> -->
-                                            <option value="SHIB">Shiba inu (Buy only)</option>
-                                            <option value="XMR">Monero (Buy only)</option>
-                                            <option value="DOGE">Dogecoin (Buy only)</option>
+                                            <option disabled selected>Loading pairs...</option>
                                         </select>
                                     </div>
                                 </div>
                             </div>
-                            <p id="likecoin_notice" style="display: none;" class="has-text-info-dark mb-3"><i class="fa fa-info-circle"></i>&nbsp;IMPORTANT: the main Likecoin website and wallet is down since a few days, so no transaction can be done right now. Likecoin we support is <a href="https://likecoin.pro" target="_blank">likecoin.pro</a> and not the other one. Double check which one you're using to avoid confusion.</p>
-                            <p id="tron_notice" style="display: none;" class="has-text-info-dark mb-3"><i class="fa fa-info-circle"></i>&nbsp;Temporarily disabled due to very low liquidity. check regularly for it's availability.</p>
+                            <p id="pair_notice" style="display: none;" class="has-text-info-dark mb-3"><i class="fa fa-info-circle"></i>&nbsp;<span id="pair_notice_text"></span></p>
                 
                         </p>
                     </div>
@@ -336,34 +323,65 @@
 <script>
 let default_coin = "xno";
 
-let prices, dollar_prices;
-$.getJSON('https://exchange.duinocoin.com/api/v1/rates?v=' + new Date(), function(data) {
-    prices = data.result;
-});
-$.getJSON(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin-cash,nano,tron,ripple,ravencoin,digibyte,bitcoin,ethereum,litecoin,shiba-inu,monero,dogecoin&vs_currencies=usd`, function(data) {
-    dollar_prices = data;
-});
-
-
-wait_for_prices();
-
-// https://stackoverflow.com/a/12841731
-// waits until we have all prices, before it sets the default coin pair
-function wait_for_prices(){
-    // as long as either of these two is undefined, wait
-    if (typeof prices === 'undefined' || typeof dollar_prices === 'undefined'){
-        setTimeout(wait_for_prices,100);
-    } else {
-        // being executed here, because otherwise we might not have a price for the default coin
-        set_default_coin(default_coin);
+// Every pair is <coin>/DUCO and is described by its entry in api/v1/rates: the dropdown, the
+// CoinGecko lookup, address checks and notices all come from there, so adding or changing a
+// pair only means editing that file (plus images/<coin>.png for its icon)
+let prices, dollar_prices = {};
+$.getJSON('api/v1/rates?v=' + Date.now(), function(data) {
+    prices = {};
+    for (const [coin, pair] of Object.entries(data.result)) {
+        // Coin ids end up in element text, image paths and the request, so keep them plain
+        if (/^[a-z0-9]+$/.test(coin)) prices[coin] = pair;
     }
+    fill_coin_select();
+    fetch_dollar_prices();
+}).fail(function() {
+    alert("Could not load exchange rates, please try again later");
+});
+
+function listed_coins() {
+    return Object.keys(prices).filter(coin => prices[coin].listed !== false);
 }
 
+function fill_coin_select() {
+    const select = document.getElementById("coin_select");
+    select.innerHTML = "";
+    for (const coin of listed_coins()) {
+        const option = document.createElement("option");
+        option.value = coin.toUpperCase();
+        option.textContent = (prices[coin].name || coin.toUpperCase()) +
+            (get_price(coin, "sell") <= 0 ? " (Buy only)" : "");
+        select.appendChild(option);
+    }
+    const coins = listed_coins();
+    if (coins.length == 0) return;
+    set_default_coin(coins.includes(default_coin) ? default_coin : coins[0]);
+}
+
+// USD values are a nice-to-have; the exchange works without them if CoinGecko is unreachable
+function fetch_dollar_prices() {
+    const ids = [...new Set(listed_coins().map(coin => prices[coin].coingecko_id).filter(Boolean))];
+    if (ids.length == 0) return;
+    $.getJSON('https://api.coingecko.com/api/v3/simple/price?ids=' +
+        encodeURIComponent(ids.join(",")) + '&vs_currencies=usd', function(data) {
+        dollar_prices = data;
+    });
+}
 
 function set_default_coin(default_coin) {
     document.getElementById("coin_select").value = default_coin.toUpperCase();
-    // update_element("current_coin", default_coin);
     update_coins();
+}
+
+function coin_icon(coin) {
+    return `images/${coin.toLowerCase()}.png`;
+}
+
+// A pair without its own icon yet shows the placeholder instead of a broken image
+for (const id of ["from_icon", "to_icon", "to_icon_t"]) {
+    document.getElementById(id).addEventListener("error", function() {
+        if (!this.src.endsWith("images/question_mark.png")) this.src = "images/question_mark.png";
+    });
 }
 
 function round_to(precision, value) {
@@ -417,11 +435,12 @@ function update_coins() {
     current_coin = document.getElementById("coin_select").value;
     update_element("current_coin", current_coin);
 
-    if (current_coin == "LKE") $("#likecoin_notice").fadeIn('fast');
-    else $("#likecoin_notice").fadeOut('fast');
-    if (current_coin == "TRX") $("#tron_notice").fadeIn('fast');
-    else $("#tron_notice").fadeOut('fast');
-    
+    const notice = (prices[current_coin.toLowerCase()] || {}).notice;
+    if (notice) {
+        document.getElementById("pair_notice_text").textContent = notice;
+        $("#pair_notice").fadeIn('fast');
+    } else $("#pair_notice").fadeOut('fast');
+
     if (get_price(current_coin, "sell") <= 0) {
         update_element("coin_from",
             current_coin + "<span class='has-text-info'> (Buy only)</span>");
@@ -432,9 +451,9 @@ function update_coins() {
 
         $("#bonustag").fadeIn();
 
-        from_icon.src = `https://exchange.duinocoin.com/images/${current_coin.toLowerCase()}.png`;
-        to_icon.src = `https://exchange.duinocoin.com/images/duco.png`;
-        to_icon_t.src = `https://exchange.duinocoin.com/images/${current_coin.toLowerCase()}.png`;
+        from_icon.src = coin_icon(current_coin);
+        to_icon.src = coin_icon("duco");
+        to_icon_t.src = coin_icon(current_coin);
     } else {
         update_element("coin_to", current_coin);
         update_element("coin_from", "DUCO");
@@ -444,9 +463,9 @@ function update_coins() {
 
         $("#bonustag").fadeOut();
 
-        from_icon.src = `https://exchange.duinocoin.com/images/duco.png`;
-        to_icon.src = `https://exchange.duinocoin.com/images/${current_coin.toLowerCase()}.png`;
-        to_icon_t.src = `https://exchange.duinocoin.com/images/${current_coin.toLowerCase()}.png`;
+        from_icon.src = coin_icon("duco");
+        to_icon.src = coin_icon(current_coin);
+        to_icon_t.src = coin_icon(current_coin);
     }
 }
 
@@ -459,22 +478,9 @@ function get_price(coin, type) {
 }
 
 function dollar_price(coin) {
-    if (coin.toUpperCase() == "LKE") return 0.0;
-    if (coin.toUpperCase() == "XMG") return 0.0;
-    else if (coin.toUpperCase() == "XNO") coin = "nano";
-    else if (coin.toUpperCase() == "BCH") coin = "bitcoin-cash";
-    else if (coin.toUpperCase() == "SHIB") coin = "shiba-inu";
-    else if (coin.toUpperCase() == "XRP") coin = "ripple";
-    else if (coin.toUpperCase() == "TRX") coin = "tron";
-    else if (coin.toUpperCase() == "RVN") coin = "ravencoin";
-    else if (coin.toUpperCase() == "DGB") coin = "digibyte";
-    else if (coin.toUpperCase() == "ETH") coin = "ethereum";
-    else if (coin.toUpperCase() == "XMR") coin = "monero";
-    else if (coin.toUpperCase() == "BTC") coin = "bitcoin";
-    else if (coin.toUpperCase() == "DOGE") coin = "dogecoin";
-    else if (coin.toUpperCase() == "LTC") coin = "litecoin";
-
-    return dollar_prices[coin.toLowerCase()]["usd"];
+    const id = (prices && prices[coin.toLowerCase()] || {}).coingecko_id;
+    const price = id && dollar_prices[id] ? dollar_prices[id]["usd"] : undefined;
+    return typeof price === "number" ? price : null;
 }
 
 function change_coin() {
@@ -502,9 +508,9 @@ function change_coin() {
         return
     }
 
-    from_icon.src = `https://exchange.duinocoin.com/images/${old_to.toLowerCase()}.png`;
-    to_icon.src = `https://exchange.duinocoin.com/images/${old_from.toLowerCase()}.png`;
-    to_icon_t.src = `https://exchange.duinocoin.com/images/${old_from.toLowerCase()}.png`;
+    from_icon.src = coin_icon(old_to);
+    to_icon.src = coin_icon(old_from);
+    to_icon_t.src = coin_icon(old_from);
 
     update_element("coin_from", old_to);
     update_element("coin_to", old_from);
@@ -526,8 +532,10 @@ function process_input() {
 
     if (amount > 0) {
         update_element("swap_amount", amount + " DUCO");
-        update_element("swap_amount_alt", round_to(8, amount * get_price(current_coin, current_type)) + " " + current_coin +
-            " ($" + round_to(4, amount * get_price(current_coin, current_type) * dollar_price(current_coin)) + ")");
+        const alt_amount = amount * get_price(current_coin, current_type);
+        const usd = dollar_price(current_coin);
+        update_element("swap_amount_alt", round_to(8, alt_amount) + " " + current_coin +
+            (usd === null ? "" : " ($" + round_to(4, alt_amount * usd) + ")"));
         amount_button.disabled = false;
     } else {
         update_element("swap_amount", "0 DUCO");
@@ -554,7 +562,7 @@ function swap() {
     coin = document.getElementById("coin_select").value;
     type = document.getElementById("swap_type").innerHTML;
 
-    address = document.getElementById("address").value;
+    address = document.getElementById("address").value.trim();
     exchange(username, password, email, type, amount, address, coin);
 }
 
@@ -588,6 +596,25 @@ function exchange(username, password, email, type, amount, address, coin) {
 
 /* --------- Checks -------- */
 
+// Address rule from the pair's "address" entry: {"validator": "<WAValidator currency>"} or
+// {"prefix": "...", "length": n}. A pair without a rule accepts any non-empty address.
+function is_valid_address(coin, address) {
+    address = address.trim();
+    if (!address) return false;
+    const rule = (prices && prices[coin.toLowerCase()] || {}).address;
+    if (!rule) return true;
+    if (rule.validator) {
+        try {
+            return WAValidator.validate(address, rule.validator);
+        } catch (err) {
+            return false;
+        }
+    }
+    if (rule.prefix && !address.startsWith(rule.prefix)) return false;
+    if (rule.length && address.length != rule.length) return false;
+    return true;
+}
+
 function check_inputs() {
     submit_button = document.getElementById("submit");
 
@@ -603,32 +630,9 @@ function check_inputs() {
 
     bonus = document.getElementById("bonus");
 
-    ignored_coins = ["LKE", "XMG", "RVN", "SHIB"];
-    if (coin == "XNO") coin = "NANO";
-
     bonus.innerHTML = round_to(3, ((amount*1.05) - amount))
 
-    if (!ignored_coins.includes(coin.toUpperCase())) {
-        correct_address = WAValidator.validate(address, coin.toUpperCase());
-    } else {
-        if (coin.toUpperCase() == "LKE") {
-            if (address.length == 43 && address.startsWith('Like')) {
-                correct_address = true;
-            } else correct_address = false;
-        } else if (coin.toUpperCase() == "XMG") {
-            if (address.length == 34 && address.startsWith('9')) {
-                correct_address = true;
-            } else correct_address = false;
-        } else if (coin.toUpperCase() == "SHIB") {
-            if (address.length == 42 && address.startsWith('0x')) {
-                correct_address = true;
-            } else correct_address = false;
-        } else if (coin.toUpperCase() == "RVN") {
-            if (address.length == 34 && address.startsWith('R')) {
-                correct_address = true;
-            } else correct_address = false;
-        }
-    }
+    correct_address = is_valid_address(coin, address);
     if (correct_address) {
         $("#invalid_address").fadeOut('fast', function() {
             $("#valid_address").fadeIn('fast');

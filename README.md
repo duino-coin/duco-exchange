@@ -28,26 +28,46 @@ The DUCO Exchange is distributed under the MIT License. See the `LICENSE` file f
     ```json
     {
       "result": {
-        "bch": {
-          "sell": 0.0000007,
-          "buy": 0.00000125
+        "xno": {
+          "name": "Nano",
+          "listed": true,
+          "buy": 0.00005,
+          "sell": 0.00002,
+          "liquidity": "LOW",
+          "quickexchange": false,
+          "coingecko_id": "nano",
+          "address": { "validator": "NANO" },
+          "notice": ""
         },
-        "xmg": {
-          "sell": 0.1,
-          "buy": 0.1
-        },
-        "lke": {
-          "sell": 0.75,
-          "buy": 0.75
-        },
-        "bynd": {
+        "rvn": {
+          "name": "Ravencoin",
+          "listed": true,
+          "buy": 0.024,
           "sell": 0,
-          "buy": 0.1
+          "liquidity": "NO",
+          "quickexchange": false,
+          "coingecko_id": "ravencoin",
+          "address": { "prefix": "R", "length": 34 },
+          "notice": ""
         }
       },
       "success": true
     }
     ```
+  - This file also drives the exchange page: each entry is a `<coin>/DUCO` pair, keyed by its
+    lowercase ticker (letters and digits only), listed in the dropdown in file order.
+    - `buy` / `sell`: price of 1 DUCO in the coin. `sell` of `0` makes the pair buy-only.
+    - `liquidity`: shown to the user (`NO`, `LOW`, `MEDIUM`, `HIGH`).
+    - `name`: name shown in the dropdown.
+    - `listed`: `false` keeps the rates but hides the pair from the page.
+    - `coingecko_id`: CoinGecko id for the USD estimate, or `null` to show none.
+    - `address`: wallet address check, either `{ "validator": "<currency>" }` for
+      `wallet-address-validator`, or `{ "prefix": "...", "length": n }` (either part optional).
+      `null` accepts any non-empty address.
+    - `notice`: plain text shown under the dropdown when the pair is selected, or `""`.
+  - Adding a pair: add its entry here and its icon as `images/<coin>.png`
+    (`images/question_mark.png` is shown until then). The master server's
+    `exchange_request` endpoint must also accept the coin.
 - Exchange request
   - URL: `https://server.duinocoin.com/exchange_request/?username=<username>&password=<password>&email=<email>&type=<ex_type>&amount=<amount>&coin=<coin>&address=<address>`
   - Example GET success response:
