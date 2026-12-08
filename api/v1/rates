@@ -8,7 +8,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "bitcoin-cash",
-            "address": { "validator": "BCH" },
+            "address": {
+                "validator": "BCH"
+            },
             "notice": ""
         },
         "btc": {
@@ -19,7 +21,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "bitcoin",
-            "address": { "validator": "BTC" },
+            "address": {
+                "validator": "BTC"
+            },
             "notice": ""
         },
         "trx": {
@@ -30,7 +34,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "tron",
-            "address": { "validator": "TRX" },
+            "address": {
+                "validator": "TRX"
+            },
             "notice": "Temporarily disabled due to very low liquidity. Check regularly for its availability."
         },
         "xno": {
@@ -41,7 +47,9 @@
             "liquidity": "LOW",
             "quickexchange": false,
             "coingecko_id": "nano",
-            "address": { "validator": "NANO" },
+            "address": {
+                "validator": "NANO"
+            },
             "notice": ""
         },
         "rvn": {
@@ -52,7 +60,10 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "ravencoin",
-            "address": { "prefix": "R", "length": 34 },
+            "address": {
+                "prefix": "R",
+                "length": 34
+            },
             "notice": ""
         },
         "dgb": {
@@ -63,7 +74,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "digibyte",
-            "address": { "validator": "DGB" },
+            "address": {
+                "validator": "DGB"
+            },
             "notice": ""
         },
         "xrp": {
@@ -74,7 +87,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "ripple",
-            "address": { "validator": "XRP" },
+            "address": {
+                "validator": "XRP"
+            },
             "notice": ""
         },
         "eth": {
@@ -85,7 +100,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "ethereum",
-            "address": { "validator": "ETH" },
+            "address": {
+                "validator": "ETH"
+            },
             "notice": ""
         },
         "ltc": {
@@ -96,18 +113,23 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "litecoin",
-            "address": { "validator": "LTC" },
+            "address": {
+                "validator": "LTC"
+            },
             "notice": ""
         },
         "shib": {
             "name": "Shiba inu",
             "listed": true,
-            "buy": 20.0,
+            "buy": 20,
             "sell": 0,
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "shiba-inu",
-            "address": { "prefix": "0x", "length": 42 },
+            "address": {
+                "prefix": "0x",
+                "length": 42
+            },
             "notice": ""
         },
         "xmr": {
@@ -118,7 +140,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "monero",
-            "address": { "validator": "XMR" },
+            "address": {
+                "validator": "XMR"
+            },
             "notice": ""
         },
         "doge": {
@@ -129,7 +153,9 @@
             "liquidity": "NO",
             "quickexchange": false,
             "coingecko_id": "dogecoin",
-            "address": { "validator": "DOGE" },
+            "address": {
+                "validator": "DOGE"
+            },
             "notice": ""
         },
         "lke": {
@@ -140,18 +166,24 @@
             "liquidity": "HIGH",
             "quickexchange": true,
             "coingecko_id": null,
-            "address": { "prefix": "Like", "length": 43 },
+            "address": {
+                "prefix": "Like",
+                "length": 43
+            },
             "notice": "IMPORTANT: the Likecoin we support is likecoin.pro, not the other one. Double check which one you're using to avoid confusion."
         },
         "xmg": {
             "name": "Coin Magi",
             "listed": true,
             "buy": 1.2,
-            "sell": 0.8,
+            "sell": 0.7,
             "liquidity": "HIGH",
             "quickexchange": false,
             "coingecko_id": null,
-            "address": { "prefix": "9", "length": 34 },
+            "address": {
+                "prefix": "9",
+                "length": 34
+            },
             "notice": ""
         },
         "fjc": {
