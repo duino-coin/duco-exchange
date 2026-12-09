@@ -55,8 +55,8 @@
         "rvn": {
             "name": "Ravencoin",
             "listed": true,
-            "buy": 0.024,
-            "sell": 0.0000014,
+            "buy": 0.014,
+            "sell": 0.000014,
             "liquidity": "LOW",
             "quickexchange": false,
             "coingecko_id": "ravencoin",
