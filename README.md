@@ -33,6 +33,7 @@ The DUCO Exchange is distributed under the MIT License. See the `LICENSE` file f
           "listed": true,
           "buy": 0.00005,
           "sell": 0.00002,
+          "min_sell": 500,
           "liquidity": "LOW",
           "quickexchange": false,
           "coingecko_id": "nano",
@@ -57,6 +58,8 @@ The DUCO Exchange is distributed under the MIT License. See the `LICENSE` file f
   - This file also drives the exchange page: each entry is a `<coin>/DUCO` pair, keyed by its
     lowercase ticker (letters and digits only), listed in the dropdown in file order.
     - `buy` / `sell`: price of 1 DUCO in the coin. `sell` of `0` makes the pair buy-only.
+    - `min_sell`: fewest DUCO a user can sell for the coin (covers the payout's network fee);
+      `0` or missing means no minimum.
     - `liquidity`: shown to the user (`NO`, `LOW`, `MEDIUM`, `HIGH`).
     - `name`: name shown in the dropdown.
     - `listed`: `false` keeps the rates but hides the pair from the page.

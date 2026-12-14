@@ -159,6 +159,7 @@
                             3. How much DUCO are you <span id="swap_type">sell</span>ing?
                         </p>
                         <input class="input" value="200" min="1" max="1000000" id="amount_input" type="number">
+                        <p class="help is-size-6" id="min_amount_note" style="display:none"></p>
                         <p class="subtitle mt-3 is-size-6" id="bonustag" style="display:none">
                             <b class="has-text-success">Buy bonus:</b>
                             you will receive 5% more <b>(+<span id="bonus">0</span> DUCO)</b>
@@ -478,6 +479,17 @@ function get_price(coin, type) {
     }
 }
 
+// Fewest DUCO a user can sell for the coin (the payout has to cover its network fee); 0 = none.
+// Only selling has a minimum.
+function min_sell_amount(coin) {
+    const min = Number((prices && prices[coin.toLowerCase()] || {}).min_sell);
+    return Number.isFinite(min) && min > 0 ? min : 0;
+}
+
+function current_min_amount(coin, type) {
+    return type == "sell" ? min_sell_amount(coin) : 0;
+}
+
 function dollar_price(coin) {
     const id = (prices && prices[coin.toLowerCase()] || {}).coingecko_id;
     const price = id && dollar_prices[id] ? dollar_prices[id]["usd"] : undefined;
@@ -531,7 +543,18 @@ function process_input() {
     amount_button = document.getElementById("submit_amount");
     swap_amount_alt = document.getElementById("swap_amount_alt");
 
-    if (amount > 0) {
+    const min_amount = current_min_amount(current_coin, current_type);
+    const note = document.getElementById("min_amount_note");
+    document.getElementById("amount_input").min = min_amount || 1;
+    if (min_amount) {
+        const too_low = amount > 0 && Number(amount) < min_amount;
+        note.textContent = (too_low ? "Too little: you" : "You") + " need to sell at least " +
+            eToNumber(min_amount) + " DUCO for " + current_coin + ".";
+        note.className = "help is-size-6 " + (too_low ? "has-text-danger" : "has-text-grey");
+        note.style.display = "";
+    } else note.style.display = "none";
+
+    if (amount > 0 && Number(amount) >= min_amount) {
         update_element("swap_amount", amount + " DUCO");
         const alt_amount = amount * get_price(current_coin, current_type);
         const usd = dollar_price(current_coin);
@@ -564,6 +587,12 @@ function swap() {
     type = document.getElementById("swap_type").innerHTML;
 
     address = document.getElementById("address").value.trim();
+    const min_amount = current_min_amount(coin, type);
+    if (Number(amount) < min_amount) {
+        submit_button.classList.remove("is-loading");
+        alert("You need to sell at least " + eToNumber(min_amount) + " DUCO for " + coin);
+        return;
+    }
     exchange(username, password, email, type, amount, address, coin);
 }
 
@@ -644,7 +673,8 @@ function check_inputs() {
         });
     }
 
-    if (username && password && email && amount && coin && type && address && correct_address) {
+    const enough = Number(amount) >= current_min_amount(coin, type);
+    if (username && password && email && amount && enough && coin && type && address && correct_address) {
         submit_button.disabled = false;
     } else {
         submit_button.disabled = true;
