@@ -190,7 +190,7 @@
             "listed": true,
             "buy": 1.2,
             "sell": 0.8,
-            "min_sell": 500,
+            "min_sell": 200,
             "liquidity": "HIGH",
             "quickexchange": false,
             "coingecko_id": null,
